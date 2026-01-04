@@ -1,0 +1,39 @@
+---
+# tasks file for roles/nodejs
+- name: Update apt chache
+  apt:
+    update-cache: yes
+    cache_valid_time: 3600
+- name: Install required system packages
+  apt:
+    name:
+      - curl
+      - ca-certificates
+      - gnupg
+    state: present
+
+- name: Install Nodejs
+  apt:
+    name: nodejs
+    state: present
+
+- name: Verify nodejs installation
+  command: node -v
+  register: node_version
+
+- name: Show nodejs version
+  debug:
+    msg: "Nodejs installed version {{node_version.stdout}}"
+
+- name: Install npm
+  apt:
+    name: npm
+    state: present
+
+- name: Verify npm installation
+  command: npm -v
+  register: npm_version
+
+- name: Show npm version
+  debug:
+    msg: "npm installed version {{npm_version.stdout}}"

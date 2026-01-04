@@ -1,0 +1,19 @@
+- name: Install PM2 globally
+  become: yes
+  npm:
+    name: pm2
+    global: yes
+    state: present
+
+- name: Setup PM2 startup script (systemd)
+  become: yes
+  shell: |
+    pm2 startup systemd -u {{ pm2_user }} --hp /home/{{ pm2_user }}
+  args:
+    creates: /etc/systemd/system/pm2-{{ pm2_user }}.service
+
+- name: Enable PM2 service
+  systemd:
+    name: pm2-{{ pm2_user }}
+    enabled: yes
+    state: started

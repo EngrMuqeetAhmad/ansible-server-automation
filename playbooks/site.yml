@@ -1,0 +1,60 @@
+- name: Base server setup
+  hosts: all
+  become: true
+  gather_facts: yes
+
+  vars:
+    ansible_host: "{{ domain }}"
+    ansible_user: ubuntu
+    ansible_ssh_private_key_file: "{{pem}}"
+    ansible_ssh_common_args: "-o StrictHostKeyChecking=no"
+
+  vars_prompt:
+    # - name: domain
+    #   prompt: "Enter NGINX domain or IP"
+    #   private: no
+
+    - name: pgweb_port
+      prompt: "Enter pgWeb port"
+      default: "5050"
+      private: no
+
+    - name: frontend_root
+      prompt: "Enter fromtemd root path eg /var/www/frontend"
+      default: "3000"
+      private: no
+    - name: backend_port
+      prompt: "Enter backend port"
+      default: "/var/www/frontend"
+      private: no
+
+    - name: pg_host
+      prompt: "Enter PostgreSQL host"
+      default: "localhost"
+      private: no
+
+    - name: pg_port
+      prompt: "Enter PostgreSQL port"
+      default: "5432"
+      private: no
+
+    - name: pg_user
+      prompt: "Enter PostgreSQL username"
+      private: no
+
+    - name: pg_pass
+      prompt: "Enter PostgreSQL password"
+      private: yes
+
+    - name: pg_db
+      prompt: "Enter PostgreSQL database name"
+      private: no  
+
+  roles:
+    - common
+    - nodejs
+    - pm2
+    - nginx
+    - postgres
+    - pgvector
+    - pgweb

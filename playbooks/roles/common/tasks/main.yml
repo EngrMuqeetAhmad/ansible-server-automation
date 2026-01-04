@@ -1,0 +1,8 @@
+---
+# tasks file for roles/common
+- name: Update apt chache
+  apt: 
+    update_cache: yes
+- name: Upgrade system packages
+  apt:
+    upgrade: dist

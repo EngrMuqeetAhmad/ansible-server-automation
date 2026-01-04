@@ -1,0 +1,34 @@
+# tasks file for roles/pgvector
+
+- name: Install postgresql-common
+  become: yes
+  apt:
+    name: postgresql-common
+    state: present
+    update_cache: yes
+
+- name: Add PostgreSQL PGDG repository
+  become: yes
+  shell: | 
+    echo | sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh
+
+- name: Get installed PostgreSQL version
+  become: yes
+  command: psql -V
+  register: pg_version_cmd
+
+- name: Set PostgreSQL major version
+  set_fact:
+    pg_version: "{{ pg_version_cmd.stdout.split(' ')[2].split('.')[0] }}"
+
+- name: Install pgvector for PostgreSQL
+  become: yes
+  apt:
+    name: "postgresql-{{ pg_version }}-pgvector"
+    state: present
+    update_cache: yes
+
+- name: Ensure pg-vector is attached
+  become: yes
+  shell: |
+    sudo -u postgres psql "{{ pg_db }}" -c "CREATE EXTENSION IF NOT EXISTS vector;"

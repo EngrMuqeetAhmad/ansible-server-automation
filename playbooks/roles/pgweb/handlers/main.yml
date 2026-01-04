@@ -1,0 +1,8 @@
+---
+# handlers file for roles/pgweb
+
+
+- name: restart pgweb
+  systemd:
+    name: pgweb
+    state: restarted

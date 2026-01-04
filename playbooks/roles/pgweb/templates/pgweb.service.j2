@@ -1,0 +1,12 @@
+[Unit]
+Description=pgWeb PostgreSQL Web UI
+After=network.target
+
+[Service]
+Type=simple
+User=ubuntu
+ExecStart=/usr/local/bin/pgweb --bind=127.0.0.1 --listen={{ pgweb_port }} --host {{pg_host}}  --user {{pg_user}}  --db {{pg_db}}  --port {{pg_port}}
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

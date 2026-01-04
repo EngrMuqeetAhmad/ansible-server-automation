@@ -1,0 +1,6 @@
+---
+# vars file for roles/pgweb
+
+pgweb_version: "0.17.0"
+
+pgweb_download_url: https://github.com/sosedoff/pgweb/releases/download/v0.17.0/pgweb_linux_amd64.zip

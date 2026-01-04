@@ -1,0 +1,37 @@
+---
+# tasks file for roles/postgres
+
+- name: Install postgres
+  apt:
+    name: postgresql
+    state: present
+    update_cache: yes
+
+- name: Ensure Python PostgreSQL library is installed
+  apt:
+    name: python3-psycopg2
+    state: present
+  become: yes
+
+
+- name: Ensure Postgres is runnuing
+  service:
+    name: postgresql
+    state: started
+    enabled: yes
+
+- name: Ensure PostgreSQL user exists
+  become: yes
+  shell: |
+    if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_roles WHERE rolname='{{ pg_user }}'" | grep -q 1; then
+      sudo -u postgres psql -c "CREATE USER {{ pg_user }} WITH PASSWORD '{{ pg_pass }}';"
+    fi
+
+
+- name: Ensure PostgreSQL database exists
+  become: yes
+  shell: |
+    if ! sudo -u postgres psql -tAc "SELECT 1 FROM pg_database WHERE datname='{{ pg_db }}'" | grep -q 1; then
+      sudo -u postgres psql -c "CREATE DATABASE {{ pg_db }} OWNER {{ pg_user }};"
+    fi
+

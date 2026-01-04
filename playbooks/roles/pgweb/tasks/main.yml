@@ -1,0 +1,78 @@
+- name: Ensure required directories
+  file:
+    path: "/usr/local/bin"
+    state: directory
+    mode: '0755'
+
+- name: Ensure pgWeb extraction folder exists
+  file:
+    path: /tmp/pgweb/
+    state: directory
+    mode: '0755'
+
+- name: Ensure unzip is installed
+  become: yes
+  apt:
+    name: unzip
+    state: present
+    update_cache: yes
+
+- name: Download pgWeb binary (.zip)
+  get_url:
+    url: "{{ pgweb_download_url }}"
+    dest: "/tmp/pgweb.zip"
+    mode: '0755'
+
+- name: Extract pgWeb zip
+  unarchive:
+    src: "/tmp/pgweb.zip"
+    dest: "/tmp/pgweb/"
+    remote_src: yes
+    creates: "/tmp/pgweb/extracted.marker"
+
+- name: Create marker file for idempotency
+  file:
+    path: "/tmp/pgweb/extracted.marker"
+    state: touch
+
+- name: Find extracted pgweb binary
+  find:
+    paths: "/tmp/pgweb/"
+    patterns: "pgweb*"
+    file_type: file
+  register: pgweb_bin
+
+- name: Move pgWeb binary to /usr/local/bin
+  copy:
+    src: "{{ pgweb_bin.files[0].path }}"
+    dest: "/usr/local/bin/pgweb"
+    remote_src: yes
+    mode: '0755'
+
+- name: Clean temp zip and extracted folder
+  file:
+    path: "/tmp/pgweb.zip"
+    state: absent
+
+- name: Remove extracted folder
+  file:
+    path: "/tmp/pgweb/"
+    state: absent
+
+- name: Copy pgweb systemd service file
+  template:
+    src: pgweb.service.j2
+    dest: /etc/systemd/system/pgweb.service
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Reload systemd daemon
+  systemd:
+    daemon_reload: yes
+
+- name: Enable and start pgWeb service
+  systemd:
+    name: pgweb
+    state: started
+    enabled: yes
